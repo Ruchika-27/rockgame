@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rock Paper Scissors Game</title>
+    <style>
+        :root {
+            --primary: #3a405a;
+            --secondary: #302c2a;
+            --accent: #e9afa3;
+            --text: #812d2d;
+            --win: #4caf50;
+            --lose: #f44336;
+            --tie: #141312;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--secondary);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            width: 100%;
+            max-width: 600px;
+            text-align: center;
+        }
+
+        h1 {
+            color: var(--primary);
+            margin-bottom: 20px;
+            font-size: 2.5rem;
+        }
+
+        .score-board {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 30px;
+        }
+
+        .score {
+            background-color: var(--accent);
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .choices {
+            display: flex;
+            justify-content: space-around;
+            margin: 30px 0;
+        }
+
+        .choice {
+            background-color: white;
+            border: 4px solid var(--primary);
+            border-radius: 50%;
+            padding: 20px;
+            width: 100px;
+            height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .choice:hover {
+            transform: scale(1.1);
+            background-color: var(--secondary);
+            border-color: var(--accent);
+        }
+
+        .choice i {
+            font-size: 3rem;
+            pointer-events: none;
+        }
+
+        #rock { background-color: #bbd196; }
+        #paper { background-color: #d6e3f8; }
+        #scissors { background-color: #a43d32; }
+
+        .action-message {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin: 20px 0;
+            min-height: 36px;
+        }
+
+        .result {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        .win { background-color: var(--win); color: white; }
+        .lose { background-color: var(--lose); color: white; }
+        .tie { background-color: var(--tie); color: white; }
+
+        .game-status {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            align-items: center;
+        }
+
+        .computer-choice {
+            font-size: 2rem;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .show-computer-choice {
+            opacity: 1;
+        }
+
+        .reset-btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 30px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .reset-btn:hover {
+            background-color: var(--accent);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        @media (max-width: 500px) {
+            .choices {
+                flex-direction: column;
+                gap: 20px;
+            }
+            .choice {
+                width: 80px;
+                height: 80px;
+            }
+            .choice i {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Rock Paper Scissors</h1>
+        
+        <div class="score-board">
+            <div class="score" id="user-score">You: 0</div>
+            <div class="score" id="computer-score">Computer: 0</div>
+        </div>
+        
+        <div class="action-message" id="action-message">Choose your weapon!</div>
+        <div class="result" id="result"></div>
+        
+        <div class="choices">
+            <div class="choice" id="rock">
+                <i class="fas fa-hand-rock"></i>
+            </div>
+            <div class="choice" id="paper">
+                <i class="fas fa-hand-paper"></i>
+            </div>
+            <div class="choice" id="scissors">
+                <i class="fas fa-hand-scissors"></i>
+            </div>
+        </div>
+        
+        <div class="game-status">
+            <div class="computer-choice" id="computer-choice">
+                Computer chose: <span id="computer-selection"></span>
+            </div>
+        </div>
+        
+        <button class="reset-btn" id="reset-btn">Reset Game</button>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const userScoreSpan = document.getElementById('user-score');
+            const computerScoreSpan = document.getElementById('computer-score');
+            const actionMessage = document.getElementById('action-message');
+            const resultDisplay = document.getElementById('result');
+            const computerChoiceDisplay = document.getElementById('computer-choice');
+            const computerSelectionSpan = document.getElementById('computer-selection');
+            const resetBtn = document.getElementById('reset-btn');
+            
+            const choices = document.querySelectorAll('.choice');
+            let userScore = 0;
+            let computerScore = 0;
+            
+            // Game logic
+            choices.forEach(choice => {
+                choice.addEventListener('click', () => {
+                    const userChoice = choice.id;
+                    const computerChoice = generateComputerChoice();
+                    
+                    // Clear previous result
+                    resultDisplay.textContent = '';
+                    resultDisplay.className = 'result';
+                    computerChoiceDisplay.classList.remove('show-computer-choice');
+                    
+                    setTimeout(() => {
+                        const result = getResult(userChoice, computerChoice);
+                        
+                        // Show computer's choice
+                        computerSelectionSpan.innerHTML = getChoiceIcon(computerChoice);
+                        computerChoiceDisplay.classList.add('show-computer-choice');
+                        
+                        // Update UI based on result
+                        switch(result) {
+                            case 'win':
+                                userScore++;
+                                userScoreSpan.textContent = `You: ${userScore}`;
+                                resultDisplay.textContent = 'You Win!';
+                                resultDisplay.className = 'result win';
+                                actionMessage.textContent = `${capitalizeFirstLetter(userChoice)} beats ${computerChoice}`;
+                                break;
+                            case 'lose':
+                                computerScore++;
+                                computerScoreSpan.textContent = `Computer: ${computerScore}`;
+                                resultDisplay.textContent = 'You Lose!';
+                                resultDisplay.className = 'result lose';
+                                actionMessage.textContent = `${capitalizeFirstLetter(computerChoice)} beats ${userChoice}`;
+                                break;
+                            case 'tie':
+                                resultDisplay.textContent = "It's a Tie!";
+                                resultDisplay.className = 'result tie';
+                                actionMessage.textContent = 'Both chose the same';
+                                break;
+                        }
+                    }, 300);
+                });
+            });
+            
+            // Generate computer's choice
+            function generateComputerChoice() {
+                const choices = ['rock', 'paper', 'scissors'];
+                const randomIndex = Math.floor(Math.random() * 3);
+                return choices[randomIndex];
+            }
+            
+            // Determine game result
+            function getResult(userChoice, computerChoice) {
+                if (userChoice === computerChoice) {
+                    return 'tie';
+                }
+                
+                if ((userChoice === 'rock' && computerChoice === 'scissors') ||
+                    (userChoice === 'paper' && computerChoice === 'rock') ||
+                    (userChoice === 'scissors' && computerChoice === 'paper')) {
+                    return 'win';
+                }
+                
+                return 'lose';
+            }
+            
+            // Get icon for computer's choice display
+            function getChoiceIcon(choice) {
+                const icons = {
+                    rock: '<i class="fas fa-hand-rock"></i>',
+                    paper: '<i class="fas fa-hand-paper"></i>',
+                    scissors: '<i class="fas fa-hand-scissors"></i>'
+                };
+                return icons[choice];
+            }
+            
+            // Helper function to capitalize first letter
+            function capitalizeFirstLetter(string) {
+                return string.charAt(0).toUpperCase() + string.slice(1);
+            }
+            
+            // Reset game
+            resetBtn.addEventListener('click', () => {
+                userScore = 0;
+                computerScore = 0;
+                userScoreSpan.textContent = 'You: 0';
+                computerScoreSpan.textContent = 'Computer: 0';
+                actionMessage.textContent = 'Choose your weapon!';
+                resultDisplay.textContent = '';
+                resultDisplay.className = 'result';
+                computerChoiceDisplay.classList.remove('show-computer-choice');
+            });
+        });
+    </script>
+</body>
+</html>
